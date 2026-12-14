@@ -1,0 +1,6 @@
+[
+  { "name": "UI / Locator Failures", "matchedStatuses": ["failed", "broken"], "messageRegex": ".*(locator|waiting for|toBeVisible|element).*" },
+  { "name": "API Contract Failures", "matchedStatuses": ["failed"], "messageRegex": ".*(status|schema|toHaveProperty).*" },
+  { "name": "Timeouts", "matchedStatuses": ["failed", "broken"], "messageRegex": ".*(Timeout|timed out).*" },
+  { "name": "Assertion Failures (likely product defect)", "matchedStatuses": ["failed"], "traceRegex": ".*expect.*" }
+]

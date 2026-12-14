@@ -1,0 +1,33 @@
+{
+  "name": "playwright-toolshop-automation",
+  "version": "1.0.0",
+  "description": "UI + API test automation framework in JavaScript with Playwright, Page Object Model, Allure, Docker and GitHub Actions CI.",
+  "scripts": {
+    "test": "npx playwright test",
+    "test:smoke": "npx playwright test --grep @smoke",
+    "test:regression": "npx playwright test --grep @regression",
+    "test:api": "npx playwright test --project=api",
+    "test:security": "npx playwright test --project=security",
+    "test:chromium": "npx playwright test --project=chromium",
+    "test:headed": "npx playwright test --project=chromium --headed",
+    "test:with-bugs": "cross-env ENV=with-bugs npx playwright test",
+    "report:html": "npx playwright show-report",
+    "report:allure": "npx allure generate ./allure-results --clean -o ./allure-report && npx allure open ./allure-report",
+    "report:summary": "node scripts/summary-report.js",
+    "data:build": "node scripts/build-test-data.js",
+    "docker:build": "docker build -t toolshop-tests .",
+    "docker:test": "docker run --rm toolshop-tests"
+  },
+  "author": "Medi Sowmith",
+  "license": "MIT",
+  "type": "commonjs",
+  "devDependencies": {
+    "@faker-js/faker": "^10.6.0",
+    "@playwright/test": "^1.66.0",
+    "allure-commandline": "^2.36.0",
+    "allure-playwright": "^3.16.0",
+    "cross-env": "^10.1.0",
+    "dotenv": "^18.0.10",
+    "exceljs": "^4.4.0"
+  }
+}

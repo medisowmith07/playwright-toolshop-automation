@@ -1,0 +1,106 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '30 1 * * *' # nightly full regression at 07:00 IST
+  workflow_dispatch:
+    inputs:
+      env:
+        description: 'Environment to test'
+        type: choice
+        options: [prod, with-bugs]
+        default: prod
+
+env:
+  ENV: ${{ inputs.env || 'prod' }}
+  HOME: /root
+
+jobs:
+  api-and-security:
+    name: API + security tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container: mcr.microsoft.com/playwright:v1.66.0-noble
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - run: npx playwright test --project=api --project=security
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: allure-results-api
+          path: allure-results/
+          retention-days: 14
+
+  ui-tests:
+    name: UI tests (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container: mcr.microsoft.com/playwright:v1.66.0-noble
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      # Pull requests run the fast smoke suite; main, nightly and manual runs get full regression
+      - name: Run tests
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            npx playwright test --project=${{ matrix.browser }} --grep @smoke
+          else
+            npx playwright test --project=${{ matrix.browser }}
+          fi
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report-${{ matrix.browser }}
+          path: playwright-report/
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: allure-results-${{ matrix.browser }}
+          path: allure-results/
+          retention-days: 14
+
+  reports:
+    name: Combined reports
+    needs: [api-and-security, ui-tests]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    env:
+      HOME: /home/runner
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: allure-results-*
+          path: allure-results
+          merge-multiple: true
+      - run: npm ci
+      - run: npx allure generate allure-results --clean -o allure-report
+      - run: node scripts/summary-report.js --out reports/summary.html
+      - name: Add summary to the run page
+        run: |
+          echo "## Test run on \`$ENV\`" >> "$GITHUB_STEP_SUMMARY"
+          node -e "const fs=require('fs');const h=fs.readFileSync('reports/summary.html','utf8');const m=h.match(/Pass rate<b>([^<]+)/);console.log('Pass rate: **'+(m?m[1]:'n/a')+'**')" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            allure-report/
+            reports/
+          retention-days: 30

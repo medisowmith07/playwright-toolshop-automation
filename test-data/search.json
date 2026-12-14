@@ -1,0 +1,8 @@
+{
+  "validSearches": [
+    { "term": "Pliers", "expectInName": "pliers" },
+    { "term": "Hammer", "expectInName": "hammer" },
+    { "term": "Saw", "expectInName": "saw" }
+  ],
+  "noResultsTerm": "xyz-no-such-tool-123"
+}
