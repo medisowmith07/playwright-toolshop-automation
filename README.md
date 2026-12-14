@@ -1,6 +1,6 @@
 # Playwright Toolshop Automation Framework
 
-![Tests](https://github.com/MediSowmith/playwright-toolshop-automation/actions/workflows/tests.yml/badge.svg)
+![Tests](https://github.com/medisowmith07/playwright-toolshop-automation/actions/workflows/tests.yml/badge.svg)
 
 End-to-end **UI, API and security** test automation framework in **JavaScript** with **Playwright**, built against the public [Practice Software Testing](https://practicesoftwaretesting.com) "Toolshop" demo app.
 
